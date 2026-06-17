@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3关 · 临床前研究</title>
+<style>
+:root{--bg:#0a0e27;--surface:#131842;--primary:#00d4aa;--danger:#ff4757;--gold:#ffc048;--text:#e8e8f0;--text-dim:#8888a8;--font:'PingFang SC','Microsoft YaHei',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px 20px}
+.level-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(0,212,170,.25);border-radius:25px;padding:6px 16px;font-size:.82rem;color:var(--primary);margin-bottom:16px}
+.level-title{font-size:1.5rem;font-weight:700;margin-bottom:4px;color:var(--text)}
+.level-desc{color:var(--text-dim);font-size:.9rem;margin-bottom:20px;text-align:center;max-width:620px;line-height:1.5}
+/* 场景卡片 */
+.scenario{width:100%;max-width:720px;background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:22px 26px;margin-bottom:20px}
+.scenario .scene-icon{font-size:2.5rem;margin-bottom:8px}
+.scenario .scene-title{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:8px}
+.scenario .scene-text{color:var(--text);line-height:1.7;font-size:.93rem}
+.quiz-card{background:var(--surface);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px 24px;margin-bottom:16px;max-width:720px;width:100%}
+.quiz-card .q-num{display:inline-block;background:rgba(0,212,170,.12);color:var(--primary);font-size:.75rem;padding:3px 10px;border-radius:12px;margin-bottom:8px}
+.quiz-card h4{font-size:.98rem;line-height:1.5;margin-bottom:12px;font-weight:600}
+.options{display:flex;flex-direction:column;gap:6px}
+.opt-btn{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:11px 15px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--text);cursor:pointer;transition:all .2s;font-size:.88rem;line-height:1.4}
+.opt-btn:hover{background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.35)}
+.opt-btn.selected{background:rgba(0,212,170,.15);border-color:var(--primary)}
+.opt-btn.correct{background:rgba(0,200,100,.2)!important;border-color:#00c864!important}
+.opt-btn.wrong{background:rgba(255,71,87,.2)!important;border-color:var(--danger)!important}
+.opt-letter{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.btn-submit{display:block;width:100%;max-width:320px;margin:16px auto;padding:15px;background:linear-gradient(135deg,#00d4aa,#00b4d8);border:none;border-radius:28px;color:#0a0e27;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .25s}
+.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,170,.4)}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed}
+.result-panel{display:none;text-align:center;padding:22px;margin-top:6px;border-radius:14px;max-width:500px;width:100%}
+.result-panel.show{display:block}
+.result-panel.pass{border:1px solid rgba(0,200,100,.3);background:rgba(0,200,100,.06)}
+.result-panel.fail{border:1px solid rgba(255,71,87,.3);background:rgba(255,71,87,.06)}
+.result-panel .big-icon{font-size:3rem;margin-bottom:4px}
+.result-panel h2{font-size:1.3rem;margin-bottom:2px}
+.result-panel .score{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#00d4aa,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:6px 0}
+.result-panel .stars{font-size:1.3rem;letter-spacing:3px}
+.result-panel .hint{color:var(--text-dim);font-size:.85rem;margin-top:6px}
+.btn-retry{margin-top:14px;padding:10px 28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:22px;cursor:pointer;font-size:.92rem;transition:all .2s}
+.btn-retry:hover{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+
+<div class="level-badge">🐁 第3关</div>
+<h1 class="level-title">临床前研究</h1>
+<p class="level-desc">阅读以下场景，回答关于药效学(PD)、药代动力学(PK)、毒理学(GLP)和 IND 申报的问题。</p>
+
+<div class="scenario">
+    <div class="scene-icon">🏢</div>
+    <div class="scene-title">📋 场景：PharmaCo 的候选药物 PC-2024</div>
+    <div class="scene-text">
+        PharmaCo 研发团队发现了一种靶向 <b>CDK4/6</b> 的小分子抑制剂 <b>PC-2024</b>，拟用于乳腺癌治疗。现在进入临床前开发阶段。<br><br>
+        你需要评估该化合物的药效、药代特征和安全性，决定是否提交 IND 申请。请根据你的知识回答以下问题。
+    </div>
+</div>
+
+<div class="quiz-card" id="card-0">
+    <span class="q-num">第 1 题</span>
+    <h4>在药效学(PD)研究中，以下哪个实验最能证明 PC-2024 的靶点特异性？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(0,0,this)"><span class="opt-letter">A</span>MTT 法测定多种癌细胞 IC₅₀</button>
+        <button class="opt-btn" onclick="select(0,1,this)"><span class="opt-letter">B</span>Western Blot 检测 Rb 蛋白磷酸化水平变化</button>
+        <button class="opt-btn" onclick="select(0,2,this)"><span class="opt-letter">C</span>裸鼠移植瘤体积测量</button>
+        <button class="opt-btn" onclick="select(0,3,this)"><span class="opt-letter">D</span>流式细胞术检测细胞周期分布</button>
+    </div>
+</div>
+
+<div class="quiz-card" id="card-1">
+    <span class="q-num">第 2 题</span>
+    <h4>药代动力学(PK)研究中，「口服生物利用度 F=18%」意味着什么？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(1,0,this)"><span class="opt-letter">A</span>18% 的药物与血浆蛋白结合</button>
+        <button class="opt-btn" onclick="select(1,1,this)"><span class="opt-letter">B</span>口服给药后仅 18% 的药物进入体循环</button>
+        <button class="opt-btn" onclick="select(1,2,this)"><span class="opt-letter">C</span>药物在体内的半衰期为 18 小时</button>
+        <button class="opt-btn" onclick="select(1,3,this)"><span class="opt-letter">D</span>18% 的药物经肝脏首过效应被代谢</button>
+    </div>
+</div>
+
+<div class="quiz-card" id="card-2">
+    <span class="q-num">第 3 题</span>
+    <h4>GLP 毒理学研究中，以下哪项是必需的？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(2,0,this)"><span class="opt-letter">A</span>仅进行单次给药的急性毒性试验</button>
+        <button class="opt-btn" onclick="select(2,1,this)"><span class="opt-letter">B</span>在至少两种动物种属中进行重复给药毒性试验</button>
+        <button class="opt-btn" onclick="select(2,2,this)"><span class="opt-letter">C</span>仅在啮齿类动物中进行毒性试验</button>
+        <button class="opt-btn" onclick="select(2,3,this)"><span class="opt-letter">D</span>仅进行体外遗传毒性试验即可</button>
+    </div>
+</div>
+
+<div class="quiz-card" id="card-3">
+    <span class="q-num">第 4 题</span>
+    <h4>IND 申报资料中，以下哪个不属于「药理学和毒理学」模块？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(3,0,this)"><span class="opt-letter">A</span>安全药理学（心血管、呼吸、CNS）</button>
+        <button class="opt-btn" onclick="select(3,1,this)"><span class="opt-letter">B</span>重复给药毒性试验报告</button>
+        <button class="opt-btn" onclick="select(3,2,this)"><span class="opt-letter">C</span>临床试验方案设计</button>
+        <button class="opt-btn" onclick="select(3,3,this)"><span class="opt-letter">D</span>生殖毒性试验</button>
+    </div>
+</div>
+
+<div class="quiz-card" id="card-4">
+    <span class="q-num">第 5 题</span>
+    <h4>关于 hERG 钾通道抑制试验，以下说法正确的是？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(4,0,this)"><span class="opt-letter">A</span>hERG 抑制主要预测肝毒性风险</button>
+        <button class="opt-btn" onclick="select(4,1,this)"><span class="opt-letter">B</span>hERG 抑制可导致 QT 间期延长，是心脏安全性的关键指标</button>
+        <button class="opt-btn" onclick="select(4,2,this)"><span class="opt-letter">C</span>hERG 试验是 II 期临床试验的常规检测项目</button>
+        <button class="opt-btn" onclick="select(4,3,this)"><span class="opt-letter">D</span>hERG 抑制与肾毒性直接相关</button>
+    </div>
+</div>
+
+<button class="btn-submit" id="btn-submit" onclick="submit()">提交答案 🚀</button>
+
+<div class="result-panel" id="result">
+    <div class="big-icon" id="result-icon"></div>
+    <h2 id="result-title"></h2>
+    <div class="score" id="result-score"></div>
+    <div class="stars" id="result-stars"></div>
+    <div class="hint" id="result-hint"></div>
+    <button class="btn-retry" onclick="retry()">🔄 重新挑战</button>
+</div>
+
+<script>
+const ANSWERS=[1,1,1,2,1]; // B,B,B,C,B
+const TOTAL=ANSWERS.length;
+const selections=Array(TOTAL).fill(null);
+
+function select(q,opt,btn){
+    if(selections[q]!==null)return;
+    document.querySelectorAll('#card-'+q+' .opt-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');selections[q]=opt;
+}
+function submit(){
+    const na=selections.map((v,i)=>v===null?i+1:null).filter(Boolean);
+    if(na.length){alert('请完成第 '+na.join('、')+' 题');return}
+    let correct=0;
+    selections.forEach((s,i)=>{
+        const c=document.getElementById('card-'+i);
+        c.querySelectorAll('.opt-btn').forEach((b,j)=>{b.style.pointerEvents='none';if(ANSWERS[i]===j)b.classList.add('correct');if(s===j&&s!==ANSWERS[i])b.classList.add('wrong')});
+        if(s===ANSWERS[i])correct++;
+    });
+    const score=Math.round((correct/TOTAL)*100),passed=score>=60;
+    const stars=score>=100?3:score>=80?2:score>=60?1:0;
+    const r=document.getElementById('result');
+    document.getElementById('result-icon').textContent=passed?'🎉':'😞';
+    document.getElementById('result-title').textContent=passed?'通关成功！':'未通过';
+    document.getElementById('result-score').textContent=score+'%';
+    document.getElementById('result-stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+    document.getElementById('result-hint').textContent=passed?'下一关已解锁！':'需要答对 ≥60% 才能解锁下一关';
+    r.className='result-panel show '+(passed?'pass':'fail');
+    document.getElementById('btn-submit').disabled=true;
+    window.parent.postMessage({type:'h5p-score',score:correct,maxScore:TOTAL},'*');
+}
+function retry(){
+    selections.fill(null);
+    for(let i=0;i<TOTAL;i++){const c=document.getElementById('card-'+i);c.querySelectorAll('.opt-btn').forEach(b=>{b.classList.remove('selected','correct','wrong');b.style.pointerEvents='auto'})}
+    document.getElementById('result').className='result-panel';document.getElementById('btn-submit').disabled=false;
+}
+</script>
+</body></html>

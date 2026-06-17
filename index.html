@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧬 新药研发大冒险 — 生物制药通关游戏</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 粒子背景 Canvas -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ====== 开场画面 ====== -->
+<div class="intro-overlay active" id="intro-overlay">
+    <div class="intro-card">
+        <div class="intro-icon">🧬</div>
+        <h1 class="intro-title">新药研发大冒险</h1>
+        <p class="intro-subtitle">从靶点发现到上市审批，体验一款新药的全生命周期</p>
+        <div class="intro-features">
+            <div class="intro-feat">
+                <span class="feat-icon">🗺️</span>
+                <span class="feat-text">6 大关卡 · 逐级挑战</span>
+            </div>
+            <div class="intro-feat">
+                <span class="feat-icon">⭐</span>
+                <span class="feat-text">3 星评分 · 追求满分</span>
+            </div>
+            <div class="intro-feat">
+                <span class="feat-icon">💾</span>
+                <span class="feat-text">自动存档 · 随时续玩</span>
+            </div>
+            <div class="intro-feat">
+                <span class="feat-icon">🎵</span>
+                <span class="feat-text">音效反馈 · 沉浸体验</span>
+            </div>
+        </div>
+        <button class="btn-start" onclick="startGame()">
+            🚀 开始冒险
+        </button>
+        <p class="intro-hint">点击关卡节点即可挑战</p>
+    </div>
+</div>
+
+<!-- ====== 主游戏 ====== -->
+<div class="game-container" id="game-container">
+    <!-- 顶部状态栏 -->
+    <header class="game-header">
+        <h1 class="game-title">🧬 新药研发大冒险</h1>
+        <div class="player-stats">
+            <span class="stat" id="stat-stars">⭐ <span id="total-stars">0</span>/18</span>
+            <span class="stat" id="stat-progress">🏆 进度 <span id="progress-pct">0</span>%</span>
+            <button class="btn-icon" id="btn-sound" onclick="toggleSound()" title="音效开关">🔊</button>
+            <button class="btn-icon btn-reset" onclick="resetProgress()" title="重置进度">🔄</button>
+        </div>
+    </header>
+
+    <!-- 游戏地图 -->
+    <main class="game-map" id="game-map">
+        <!-- 地图背景装饰 -->
+        <div class="map-bg-decor">
+            <div class="decor decor-1">⚗️</div>
+            <div class="decor decor-2">🧫</div>
+            <div class="decor decor-3">🔬</div>
+            <div class="decor decor-4">💊</div>
+            <div class="decor decor-5">🧬</div>
+        </div>
+
+        <!-- 起点 -->
+        <div class="map-node start" id="node-start">
+            <span class="node-icon">🏁</span>
+            <span class="node-label">出发</span>
+        </div>
+
+        <!-- 连线 SVG -->
+        <svg class="path-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
+            <!-- 路径连线 -->
+            <path id="path-1" d="M 120 80 C 200 80, 250 120, 320 120"/>
+            <path id="path-2" d="M 500 120 C 570 120, 620 80, 700 80"/>
+            <path id="path-3" d="M 820 200 C 680 260, 600 200, 500 120"/>
+            <path id="path-4" d="M 320 280 C 250 280, 200 320, 120 320"/>
+            <path id="path-5" d="M 120 480 C 200 480, 250 440, 320 440"/>
+            <path id="path-boss" d="M 500 440 C 570 440, 620 480, 700 480"/>
+        </svg>
+
+        <!-- 关卡节点 -->
+        <!-- 第1行: 起点→1→2→3 -->
+        <div class="map-node level" id="node-1" onclick="enterLevel(1)">
+            <span class="node-icon">🔬</span>
+            <span class="node-title">第1关</span>
+            <span class="node-topic">靶点发现</span>
+            <span class="node-stars" id="stars-1"></span>
+            <span class="node-lock">🔒</span>
+        </div>
+
+        <div class="map-node level" id="node-2" onclick="enterLevel(2)">
+            <span class="node-icon">🧪</span>
+            <span class="node-title">第2关</span>
+            <span class="node-topic">先导化合物</span>
+            <span class="node-stars" id="stars-2"></span>
+            <span class="node-lock">🔒</span>
+        </div>
+
+        <div class="map-node level" id="node-3" onclick="enterLevel(3)">
+            <span class="node-icon">🐁</span>
+            <span class="node-title">第3关</span>
+            <span class="node-topic">临床前研究</span>
+            <span class="node-stars" id="stars-3"></span>
+            <span class="node-lock">🔒</span>
+        </div>
+
+        <!-- 第2行: 5←4←(3下来) -->
+        <div class="map-node level" id="node-4" onclick="enterLevel(4)">
+            <span class="node-icon">👥</span>
+            <span class="node-title">第4关</span>
+            <span class="node-topic">临床试验</span>
+            <span class="node-stars" id="stars-4"></span>
+            <span class="node-lock">🔒</span>
+        </div>
+
+        <div class="map-node level" id="node-5" onclick="enterLevel(5)">
+            <span class="node-icon">📋</span>
+            <span class="node-title">第5关</span>
+            <span class="node-topic">注册审批</span>
+            <span class="node-stars" id="stars-5"></span>
+            <span class="node-lock">🔒</span>
+        </div>
+
+        <!-- BOSS 关 -->
+        <div class="map-node level boss" id="node-boss" onclick="enterLevel('boss')">
+            <span class="node-icon">👑</span>
+            <span class="node-title">BOSS关</span>
+            <span class="node-topic">综合挑战</span>
+            <span class="node-stars" id="stars-boss"></span>
+            <span class="node-lock">🔒</span>
+        </div>
+
+        <!-- 关卡悬停提示 -->
+        <div class="level-tooltip" id="level-tooltip">
+            <div class="tooltip-header">
+                <span class="tooltip-icon" id="tooltip-icon"></span>
+                <span class="tooltip-name" id="tooltip-name"></span>
+            </div>
+            <div class="tooltip-topic" id="tooltip-topic"></div>
+            <div class="tooltip-status" id="tooltip-status"></div>
+            <div class="tooltip-best" id="tooltip-best"></div>
+        </div>
+    </main>
+
+    <!-- 底部信息 -->
+    <footer class="game-footer">
+        <p>基于 H5P 构建 | 用 <a href="https://lumi.education/" target="_blank">Lumi</a> 创作内容</p>
+    </footer>
+</div>
+
+<!-- H5P 内容播放弹窗 -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2 id="modal-title">关卡加载中...</h2>
+            <button class="btn-close" onclick="closeModal()">✕</button>
+        </div>
+        <iframe class="modal-body" id="h5p-frame" src="" frameborder="0"
+                allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+</div>
+
+<!-- 全部通关庆祝 -->
+<div class="congrats-overlay" id="congrats-overlay">
+    <div class="congrats-card">
+        <div class="trophy">🏆</div>
+        <h2>恭喜全部通关!</h2>
+        <p>你已经完成了新药研发全流程挑战！</p>
+        <div id="congrats-stars" style="font-size:1.5rem;margin-bottom:16px;"></div>
+        <button class="btn-replay" onclick="closeCongrats()">返回地图</button>
+    </div>
+</div>
+
+<!-- JS -->
+<script src="js/particles.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

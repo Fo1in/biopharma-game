@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4关 · 临床试验</title>
+<style>
+:root{--bg:#0a0e27;--surface:#131842;--primary:#00d4aa;--danger:#ff4757;--gold:#ffc048;--text:#e8e8f0;--text-dim:#8888a8;--font:'PingFang SC','Microsoft YaHei',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px 20px}
+.level-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(0,212,170,.25);border-radius:25px;padding:6px 16px;font-size:.82rem;color:var(--primary);margin-bottom:16px}
+.level-title{font-size:1.5rem;font-weight:700;margin-bottom:4px;color:var(--text)}
+.level-desc{color:var(--text-dim);font-size:.9rem;margin-bottom:20px;text-align:center;max-width:600px;line-height:1.5}
+/* 决策路径 */
+.path-indicator{width:100%;max-width:720px;display:flex;gap:4px;margin-bottom:8px}
+.path-dot{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;transition:background .4s}
+.path-dot.done{background:var(--primary)}
+.path-dot.current{background:var(--gold);animation:dot-pulse 1s ease-in-out infinite}
+@keyframes dot-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.scenario{width:100%;max-width:720px;background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:20px 24px;margin-bottom:18px}
+.scenario .role{display:inline-block;background:rgba(100,80,255,.15);color:#b8b0ff;font-size:.75rem;padding:3px 10px;border-radius:12px;margin-bottom:10px}
+.scenario .scene-text{font-size:.92rem;line-height:1.7;color:var(--text)}
+.quiz-card{background:var(--surface);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px 24px;margin-bottom:16px;max-width:720px;width:100%}
+.quiz-card .q-num{display:inline-block;background:rgba(0,212,170,.12);color:var(--primary);font-size:.75rem;padding:3px 10px;border-radius:12px;margin-bottom:8px}
+.quiz-card h4{font-size:.98rem;line-height:1.5;margin-bottom:12px;font-weight:600}
+.options{display:flex;flex-direction:column;gap:6px}
+.opt-btn{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:11px 15px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--text);cursor:pointer;transition:all .2s;font-size:.88rem;line-height:1.4}
+.opt-btn:hover{background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.35)}
+.opt-btn.selected{background:rgba(0,212,170,.15);border-color:var(--primary)}
+.opt-btn.correct{background:rgba(0,200,100,.2)!important;border-color:#00c864!important}
+.opt-btn.wrong{background:rgba(255,71,87,.2)!important;border-color:var(--danger)!important}
+.opt-letter{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.btn-submit{display:block;width:100%;max-width:320px;margin:16px auto;padding:15px;background:linear-gradient(135deg,#00d4aa,#00b4d8);border:none;border-radius:28px;color:#0a0e27;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .25s}
+.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,170,.4)}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed}
+.result-panel{display:none;text-align:center;padding:22px;margin-top:6px;border-radius:14px;max-width:500px;width:100%}
+.result-panel.show{display:block}
+.result-panel.pass{border:1px solid rgba(0,200,100,.3);background:rgba(0,200,100,.06)}
+.result-panel.fail{border:1px solid rgba(255,71,87,.3);background:rgba(255,71,87,.06)}
+.result-panel .big-icon{font-size:3rem;margin-bottom:4px}
+.result-panel h2{font-size:1.3rem;margin-bottom:2px}
+.result-panel .score{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#00d4aa,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:6px 0}
+.result-panel .stars{font-size:1.3rem;letter-spacing:3px}
+.result-panel .hint{color:var(--text-dim);font-size:.85rem;margin-top:6px}
+.btn-retry{margin-top:14px;padding:10px 28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:22px;cursor:pointer;font-size:.92rem;transition:all .2s}
+.btn-retry:hover{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+
+<div class="level-badge">👥 第4关</div>
+<h1 class="level-title">临床试验决策</h1>
+<p class="level-desc">你是一家 Biotech 的临床开发总监。PC-2024 刚刚获得 IND 批准，你需要做出正确的临床试验设计决策。</p>
+
+<div class="path-indicator" id="path-bar"></div>
+
+<div class="scenario">
+    <div class="role">🧑‍💼 临床开发总监</div>
+    <div class="scene-text">
+        PC-2024 的 IND 已获 FDA 批准，你需要在 12 个月内完成 I 期试验并决定是否推进 II 期。董事会期待你的临床开发计划。每一步决策都至关重要。
+    </div>
+</div>
+
+<!-- Q1 -->
+<div class="quiz-card" id="card-0">
+    <span class="q-num">决策 1</span>
+    <h4>I 期临床试验的主要目的是什么？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(0,0,this)"><span class="opt-letter">A</span>验证药物的有效性</button>
+        <button class="opt-btn" onclick="select(0,1,this)"><span class="opt-letter">B</span>评估安全性和耐受性，确定 II 期推荐剂量</button>
+        <button class="opt-btn" onclick="select(0,2,this)"><span class="opt-letter">C</span>与标准治疗进行头对头比较</button>
+        <button class="opt-btn" onclick="select(0,3,this)"><span class="opt-letter">D</span>获得上市批准</button>
+    </div>
+</div>
+<!-- Q2 -->
+<div class="quiz-card" id="card-1" style="display:none">
+    <span class="q-num">决策 2</span>
+    <h4>I 期试验显示良好安全性。进入 II 期后，你的首要任务是？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(1,0,this)"><span class="opt-letter">A</span>直接与标准治疗进行优效性比较</button>
+        <button class="opt-btn" onclick="select(1,1,this)"><span class="opt-letter">B</span>探索有效性信号并确定最佳剂量范围</button>
+        <button class="opt-btn" onclick="select(1,2,this)"><span class="opt-letter">C</span>招募大规模人群验证生存获益</button>
+        <button class="opt-btn" onclick="select(1,3,this)"><span class="opt-letter">D</span>递交 NDA 申请</button>
+    </div>
+</div>
+<!-- Q3 -->
+<div class="quiz-card" id="card-2" style="display:none">
+    <span class="q-num">决策 3</span>
+    <h4>III 期试验设计中，「随机、双盲、安慰剂对照」的意义是？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(2,0,this)"><span class="opt-letter">A</span>节约试验成本</button>
+        <button class="opt-btn" onclick="select(2,1,this)"><span class="opt-letter">B</span>最大限度减少偏倚，确保疗效评估的客观性</button>
+        <button class="opt-btn" onclick="select(2,2,this)"><span class="opt-letter">C</span>加快入组速度</button>
+        <button class="opt-btn" onclick="select(2,3,this)"><span class="opt-letter">D</span>免除伦理委员会审查</button>
+    </div>
+</div>
+<!-- Q4 -->
+<div class="quiz-card" id="card-3" style="display:none">
+    <span class="q-num">决策 4</span>
+    <h4>以下哪个是 III 期试验的常见「主要终点」？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(3,0,this)"><span class="opt-letter">A</span>不良事件发生率</button>
+        <button class="opt-btn" onclick="select(3,1,this)"><span class="opt-letter">B</span>剂量限制性毒性 (DLT)</button>
+        <button class="opt-btn" onclick="select(3,2,this)"><span class="opt-letter">C</span>无进展生存期 (PFS) 或总生存期 (OS)</button>
+        <button class="opt-btn" onclick="select(3,3,this)"><span class="opt-letter">D</span>药物半衰期</button>
+    </div>
+</div>
+<!-- Q5 -->
+<div class="quiz-card" id="card-4" style="display:none">
+    <span class="q-num">决策 5</span>
+    <h4>试验数据监察委员会 (DMC/DSMB) 的核心职责是？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="select(4,0,this)"><span class="opt-letter">A</span>撰写临床试验报告</button>
+        <button class="opt-btn" onclick="select(4,1,this)"><span class="opt-letter">B</span>独立审查安全性数据，必要时建议暂停/终止试验</button>
+        <button class="opt-btn" onclick="select(4,2,this)"><span class="opt-letter">C</span>招募受试者</button>
+        <button class="opt-btn" onclick="select(4,3,this)"><span class="opt-letter">D</span>与 FDA 沟通审批事宜</button>
+    </div>
+</div>
+
+<button class="btn-submit" id="btn-submit" onclick="submitAll()">提交决策 🚀</button>
+
+<div class="result-panel" id="result">
+    <div class="big-icon" id="result-icon"></div>
+    <h2 id="result-title"></h2>
+    <div class="score" id="result-score"></div>
+    <div class="stars" id="result-stars"></div>
+    <div class="hint" id="result-hint"></div>
+    <button class="btn-retry" onclick="retry()">🔄 重新决策</button>
+</div>
+
+<script>
+const TOTAL = 5;
+const ANSWERS = [1,1,1,2,1]; // B,B,B,C,B
+const selections = Array(TOTAL).fill(null);
+let currentQ = 0;
+
+// 初始化路径条
+const pathBar = document.getElementById('path-bar');
+for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='path-dot';d.id='dot-'+i;pathBar.appendChild(d)}
+document.getElementById('dot-0').classList.add('current');
+document.getElementById('card-0').style.display='';
+
+function select(qIdx,optIdx,btn){
+    if(selections[qIdx]!==null)return;
+    const card=document.getElementById('card-'+qIdx);
+    card.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selections[qIdx]=optIdx;
+    // 自动前进到下一题
+    setTimeout(()=>{
+        if(qIdx+1<TOTAL){
+            document.getElementById('dot-'+qIdx).classList.remove('current');
+            document.getElementById('dot-'+qIdx).classList.add('done');
+            document.getElementById('dot-'+(qIdx+1)).classList.add('current');
+            document.getElementById('card-'+(qIdx+1)).style.display='';
+            document.getElementById('card-'+(qIdx+1)).scrollIntoView({behavior:'smooth',block:'center'});
+        }
+    },300);
+}
+
+function submitAll(){
+    const na=selections.map((v,i)=>v===null?i+1:null).filter(Boolean);
+    if(na.length){alert('还有 '+na.length+' 项决策未完成（第 '+na.join('、')+' 题）');return}
+    let correct=0;
+    selections.forEach((s,i)=>{
+        const card=document.getElementById('card-'+i);
+        card.querySelectorAll('.opt-btn').forEach((b,j)=>{
+            b.style.pointerEvents='none';
+            if(ANSWERS[i]===j)b.classList.add('correct');
+            if(s===j&&s!==ANSWERS[i])b.classList.add('wrong');
+        });
+        if(s===ANSWERS[i])correct++;
+    });
+    const score=Math.round((correct/TOTAL)*100),passed=score>=60;
+    const stars=score>=100?3:score>=80?2:score>=60?1:0;
+    document.getElementById('dot-'+(TOTAL-1)).classList.remove('current');
+    const r=document.getElementById('result');
+    document.getElementById('result-icon').textContent=passed?'🎉':'';
+    document.getElementById('result-title').textContent=passed?'通关成功！':'未通过';
+    document.getElementById('result-score').textContent=score+'%';
+    document.getElementById('result-stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+    document.getElementById('result-hint').textContent=passed?'全流程决策完成，下一关已解锁！':'需要答对 ≥60% 才能解锁下一关';
+    r.className='result-panel show '+(passed?'pass':'fail');
+    document.getElementById('btn-submit').disabled=true;
+    window.parent.postMessage({type:'h5p-score',score:correct,maxScore:TOTAL},'*');
+}
+
+function retry(){
+    selections.fill(null);currentQ=0;
+    for(let i=0;i<TOTAL;i++){
+        const card=document.getElementById('card-'+i);
+        card.style.display=i===0?'':'none';
+        card.querySelectorAll('.opt-btn').forEach(b=>{b.classList.remove('selected','correct','wrong');b.style.pointerEvents='auto'});
+        const dot=document.getElementById('dot-'+i);
+        dot.className='path-dot'+(i===0?' current':'');
+    }
+    document.getElementById('result').className='result-panel';
+    document.getElementById('btn-submit').disabled=false;
+}
+</script>
+</body></html>

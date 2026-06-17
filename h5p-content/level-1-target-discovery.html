@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1关 · 靶点发现</title>
+<style>
+:root {
+    --bg:#0a0e27; --surface:#131842; --primary:#00d4aa; --danger:#ff4757;
+    --gold:#ffc048; --text:#e8e8f0; --text-dim:#8888a8;
+    --font:'PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px 20px}
+.level-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(0,212,170,.25);border-radius:25px;padding:6px 16px;font-size:.82rem;color:var(--primary);margin-bottom:16px}
+.level-title{font-size:1.5rem;font-weight:700;margin-bottom:6px;color:var(--text)}
+.level-desc{color:var(--text-dim);font-size:.9rem;margin-bottom:28px;text-align:center;max-width:550px;line-height:1.5}
+.quiz-container{width:100%;max-width:700px}
+.quiz-card{background:var(--surface);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:22px 26px;margin-bottom:18px;transition:border-color .3s}
+.quiz-card.answered-correct{border-color:rgba(0,200,100,.35);background:rgba(0,200,100,.04)}
+.quiz-card.answered-wrong{border-color:rgba(255,71,87,.35);background:rgba(255,71,87,.04)}
+.quiz-card .q-num{display:inline-block;background:rgba(0,212,170,.12);color:var(--primary);font-size:.75rem;padding:3px 10px;border-radius:12px;margin-bottom:10px}
+.quiz-card h4{font-size:1rem;line-height:1.5;margin-bottom:14px;font-weight:600}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt-btn{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px 16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--text);cursor:pointer;transition:all .2s;font-size:.9rem;line-height:1.4}
+.opt-btn:hover{background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.35)}
+.opt-btn.selected{background:rgba(0,212,170,.15);border-color:var(--primary)}
+.opt-btn.correct{background:rgba(0,200,100,.2)!important;border-color:#00c864!important}
+.opt-btn.wrong{background:rgba(255,71,87,.2)!important;border-color:var(--danger)!important}
+.opt-letter{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}
+.btn-submit{display:block;width:100%;max-width:320px;margin:28px auto;padding:15px;background:linear-gradient(135deg,#00d4aa,#00b4d8);border:none;border-radius:28px;color:#0a0e27;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .25s}
+.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,170,.4)}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed}
+.result-panel{display:none;text-align:center;padding:28px;margin-top:8px;border-radius:14px}
+.result-panel.show{display:block}
+.result-panel.pass{border:1px solid rgba(0,200,100,.3);background:rgba(0,200,100,.06)}
+.result-panel.fail{border:1px solid rgba(255,71,87,.3);background:rgba(255,71,87,.06)}
+.result-panel .big-icon{font-size:3.5rem;margin-bottom:8px}
+.result-panel h2{font-size:1.4rem;margin-bottom:4px}
+.result-panel .score{font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#00d4aa,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:8px 0}
+.result-panel .stars{font-size:1.4rem;letter-spacing:3px;margin:4px 0}
+.result-panel .hint{color:var(--text-dim);font-size:.85rem;margin-top:8px}
+.btn-retry{margin-top:16px;padding:10px 30px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:22px;cursor:pointer;font-size:.95rem;transition:all .2s}
+.btn-retry:hover{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+
+<div class="level-badge">🔬 第1关</div>
+<h1 class="level-title">靶点发现</h1>
+<p class="level-desc">药物研发的第一步——找到与疾病相关的靶点蛋白。本关考察靶点类型、靶点验证方法及生物标志物知识。</p>
+
+<div class="quiz-container" id="quiz">
+    <!-- Q1 -->
+    <div class="quiz-card" id="card-0">
+        <span class="q-num">第 1 题</span>
+        <h4>单克隆抗体药物最常靶向的受体类型是？</h4>
+        <div class="options">
+            <button class="opt-btn" onclick="select(0,0,this)"><span class="opt-letter">A</span>G 蛋白偶联受体 (GPCR)</button>
+            <button class="opt-btn" onclick="select(0,1,this)"><span class="opt-letter">B</span>酪氨酸激酶受体 (RTK)</button>
+            <button class="opt-btn" onclick="select(0,2,this)"><span class="opt-letter">C</span>核受体</button>
+            <button class="opt-btn" onclick="select(0,3,this)"><span class="opt-letter">D</span>离子通道</button>
+        </div>
+    </div>
+    <!-- Q2 -->
+    <div class="quiz-card" id="card-1">
+        <span class="q-num">第 2 题</span>
+        <h4>CRISPR-Cas9 技术在靶点验证中的主要作用是？</h4>
+        <div class="options">
+            <button class="opt-btn" onclick="select(1,0,this)"><span class="opt-letter">A</span>高通量化合物筛选</button>
+            <button class="opt-btn" onclick="select(1,1,this)"><span class="opt-letter">B</span>基因敲除以验证靶点功能</button>
+            <button class="opt-btn" onclick="select(1,2,this)"><span class="opt-letter">C</span>蛋白质结构解析</button>
+            <button class="opt-btn" onclick="select(1,3,this)"><span class="opt-letter">D</span>药物代谢产物鉴定</button>
+        </div>
+    </div>
+    <!-- Q3 -->
+    <div class="quiz-card" id="card-2">
+        <span class="q-num">第 3 题</span>
+        <h4>HER2 (人表皮生长因子受体 2) 作为靶点，在以下哪种癌症中最具临床意义？</h4>
+        <div class="options">
+            <button class="opt-btn" onclick="select(2,0,this)"><span class="opt-letter">A</span>结直肠癌</button>
+            <button class="opt-btn" onclick="select(2,1,this)"><span class="opt-letter">B</span>乳腺癌</button>
+            <button class="opt-btn" onclick="select(2,2,this)"><span class="opt-letter">C</span>肝细胞癌</button>
+            <button class="opt-btn" onclick="select(2,3,this)"><span class="opt-letter">D</span>小细胞肺癌</button>
+        </div>
+    </div>
+    <!-- Q4 -->
+    <div class="quiz-card" id="card-3">
+        <span class="q-num">第 4 题</span>
+        <h4>下列哪种方法属于「基于表型」的靶点发现策略？</h4>
+        <div class="options">
+            <button class="opt-btn" onclick="select(3,0,this)"><span class="opt-letter">A</span>基因组关联分析 (GWAS)</button>
+            <button class="opt-btn" onclick="select(3,1,this)"><span class="opt-letter">B</span>CRISPR 全基因组筛选</button>
+            <button class="opt-btn" onclick="select(3,2,this)"><span class="opt-letter">C</span>基于细胞的表型筛选</button>
+            <button class="opt-btn" onclick="select(3,3,this)"><span class="opt-letter">D</span>蛋白质组学鉴定</button>
+        </div>
+    </div>
+    <!-- Q5 -->
+    <div class="quiz-card" id="card-4">
+        <span class="q-num">第 5 题</span>
+        <h4>PD-1/PD-L1 免疫检查点作为肿瘤药物靶点的机制是？</h4>
+        <div class="options">
+            <button class="opt-btn" onclick="select(4,0,this)"><span class="opt-letter">A</span>直接杀伤肿瘤细胞</button>
+            <button class="opt-btn" onclick="select(4,1,this)"><span class="opt-letter">B</span>阻断肿瘤免疫逃逸信号，恢复 T 细胞活性</button>
+            <button class="opt-btn" onclick="select(4,2,this)"><span class="opt-letter">C</span>抑制肿瘤血管生成</button>
+            <button class="opt-btn" onclick="select(4,3,this)"><span class="opt-letter">D</span>诱导肿瘤细胞凋亡</button>
+        </div>
+    </div>
+</div>
+
+<button class="btn-submit" id="btn-submit" onclick="submit()">提交答案 🚀</button>
+
+<div class="result-panel" id="result">
+    <div class="big-icon" id="result-icon"></div>
+    <h2 id="result-title"></h2>
+    <div class="score" id="result-score"></div>
+    <div class="stars" id="result-stars"></div>
+    <div class="hint" id="result-hint"></div>
+    <button class="btn-retry" onclick="retry()">🔄 重新挑战</button>
+</div>
+
+<script>
+const ANSWERS = [1,1,1,2,1]; // B,B,B,C,B
+const TOTAL = ANSWERS.length;
+const PASS_SCORE = 60;
+const selections = Array(TOTAL).fill(null);
+const cards = Array.from({length:TOTAL},(_,i)=>document.getElementById('card-'+i));
+
+function select(qIdx, optIdx, btn){
+    if(selections[qIdx] !== null) return; // 已提交不允许改
+    const qCard = cards[qIdx];
+    qCard.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selections[qIdx] = optIdx;
+}
+
+function submit(){
+    const unanswered = selections.map((v,i)=>v===null?i+1:null).filter(Boolean);
+    if(unanswered.length>0){alert('请完成第 '+unanswered.join('、')+' 题');return;}
+
+    let correct=0;
+    selections.forEach((sel,i)=>{
+        const qCard=cards[i];
+        const opts=qCard.querySelectorAll('.opt-btn');
+        opts.forEach((btn,j)=>{
+            btn.style.pointerEvents='none';
+            if(ANSWERS[i]===j) btn.classList.add('correct');
+            if(sel===j && sel!==ANSWERS[i]) btn.classList.add('wrong');
+        });
+        if(sel===ANSWERS[i]){correct++;qCard.classList.add('answered-correct')}
+        else qCard.classList.add('answered-wrong');
+    });
+
+    const score=Math.round((correct/TOTAL)*100);
+    const passed=score>=PASS_SCORE;
+    const stars = score>=100?3:score>=80?2:score>=PASS_SCORE?1:0;
+
+    const r=document.getElementById('result');
+    document.getElementById('result-icon').textContent=passed?'🎉':'😞';
+    document.getElementById('result-title').textContent=passed?'通关成功！':'未通过';
+    document.getElementById('result-score').textContent=score+'%';
+    document.getElementById('result-stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+    document.getElementById('result-hint').textContent=passed?(stars===3?'满分通关！太强了！':(stars===2?'不错，继续加油！':'及格了，可以做得更好！')):'需要答对 ≥60% 才能解锁下一关';
+    r.className='result-panel show '+(passed?'pass':'fail');
+    document.getElementById('btn-submit').disabled=true;
+
+    // 发送成绩给游戏框架
+    window.parent.postMessage({type:'h5p-score',score:correct,maxScore:TOTAL},'*');
+}
+
+function retry(){
+    selections.fill(null);
+    cards.forEach(c=>{c.classList.remove('answered-correct','answered-wrong');c.querySelectorAll('.opt-btn').forEach(b=>{b.classList.remove('selected','correct','wrong');b.style.pointerEvents='auto'});});
+    document.getElementById('result').className='result-panel';
+    document.getElementById('btn-submit').disabled=false;
+}
+</script>
+</body></html>

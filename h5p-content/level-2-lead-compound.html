@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2关 · 先导化合物</title>
+<style>
+:root{--bg:#0a0e27;--surface:#131842;--primary:#00d4aa;--danger:#ff4757;--gold:#ffc048;--text:#e8e8f0;--text-dim:#8888a8;--font:'PingFang SC','Microsoft YaHei',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px 20px}
+.level-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(0,212,170,.25);border-radius:25px;padding:6px 16px;font-size:.82rem;color:var(--primary);margin-bottom:16px}
+.level-title{font-size:1.5rem;font-weight:700;margin-bottom:6px;color:var(--text)}
+.level-desc{color:var(--text-dim);font-size:.9rem;margin-bottom:24px;text-align:center;max-width:600px;line-height:1.5}
+.drag-area{width:100%;max-width:800px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-bottom:8px}
+.match-group{flex:1;min-width:250px;max-width:380px}
+.group-title{font-size:.85rem;font-weight:700;color:var(--text-dim);margin-bottom:8px;padding-left:4px}
+.drag-item{background:var(--surface);border:2px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 18px;margin-bottom:10px;cursor:grab;transition:all .25s;font-size:.92rem;display:flex;align-items:center;gap:10px;user-select:none}
+.drag-item:hover{border-color:var(--primary);box-shadow:0 0 15px rgba(0,212,170,.2)}
+.drag-item.dragging{opacity:.5;border-style:dashed}
+.drag-item.matched{border-color:rgba(0,200,100,.4);background:rgba(0,200,100,.06);cursor:default;opacity:.7}
+.drag-item .item-icon{font-size:1.3rem;flex-shrink:0}
+.drop-zone{border:2px dashed rgba(255,255,255,.12);border-radius:12px;padding:14px 18px;margin-bottom:10px;min-height:54px;display:flex;align-items:center;gap:10px;transition:all .25s;font-size:.92rem;background:rgba(255,255,255,.015)}
+.drop-zone.hover{border-color:var(--primary);background:rgba(0,212,170,.08)}
+.drop-zone.filled{border-style:solid;border-color:rgba(0,212,170,.3);background:rgba(0,212,170,.04)}
+.drop-zone.correct{border-color:#00c864!important;background:rgba(0,200,100,.08)!important}
+.drop-zone.wrong{border-color:var(--danger)!important;background:rgba(255,71,87,.08)!important}
+.drop-zone .zone-letter{font-weight:700;color:var(--text-dim);font-size:.85rem;flex-shrink:0}
+.btn-submit{display:block;width:100%;max-width:320px;margin:20px auto;padding:15px;background:linear-gradient(135deg,#00d4aa,#00b4d8);border:none;border-radius:28px;color:#0a0e27;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .25s}
+.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,170,.4)}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed}
+.result-panel{display:none;text-align:center;padding:24px;margin-top:8px;border-radius:14px;max-width:500px;width:100%}
+.result-panel.show{display:block}
+.result-panel.pass{border:1px solid rgba(0,200,100,.3);background:rgba(0,200,100,.06)}
+.result-panel.fail{border:1px solid rgba(255,71,87,.3);background:rgba(255,71,87,.06)}
+.result-panel .big-icon{font-size:3rem;margin-bottom:6px}
+.result-panel h2{font-size:1.3rem;margin-bottom:4px}
+.result-panel .score{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#00d4aa,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:6px 0}
+.result-panel .stars{font-size:1.3rem;letter-spacing:3px;margin:4px 0}
+.result-panel .hint{color:var(--text-dim);font-size:.85rem;margin-top:6px}
+.btn-retry{margin-top:14px;padding:10px 28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:22px;cursor:pointer;font-size:.92rem;transition:all .2s}
+.btn-retry:hover{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+
+<div class="level-badge">🧪 第2关</div>
+<h1 class="level-title">先导化合物发现与优化</h1>
+<p class="level-desc">把左侧的 <b>筛选/优化方法</b> 拖到右侧匹配的 <b>描述</b>。点击方法选中，再点击目标区域放下。</p>
+
+<div class="drag-area">
+    <!-- 左侧：方法卡片 -->
+    <div class="match-group">
+        <div class="group-title">📦 方法（点击选择）</div>
+        <div class="drag-item" id="item-0" data-id="0" onclick="pickItem(this)"><span class="item-icon">🔬</span>高通量筛选 (HTS)</div>
+        <div class="drag-item" id="item-1" data-id="1" onclick="pickItem(this)"><span class="item-icon">🧩</span>基于片段的药物设计 (FBDD)</div>
+        <div class="drag-item" id="item-2" data-id="2" onclick="pickItem(this)"><span class="item-icon">💻</span>虚拟筛选 (VS)</div>
+        <div class="drag-item" id="item-3" data-id="3" onclick="pickItem(this)"><span class="item-icon">📐</span>Lipinski 五规则</div>
+        <div class="drag-item" id="item-4" data-id="4" onclick="pickItem(this)"><span class="item-icon">⚙️</span>ADME 优化</div>
+    </div>
+    <!-- 右侧：描述放置区 -->
+    <div class="match-group">
+        <div class="group-title">🎯 描述（点击放置）</div>
+        <div class="drop-zone" id="zone-2" data-answer="2" onclick="dropHere(this)"><span class="zone-letter">A.</span>利用分子对接和药效团模型，在计算机中从百万级化合物库中筛选候选分子</div>
+        <div class="drop-zone" id="zone-0" data-answer="0" onclick="dropHere(this)"><span class="zone-letter">B.</span>使用自动化系统对数十万化合物进行大规模生物活性测试</div>
+        <div class="drop-zone" id="zone-3" data-answer="3" onclick="dropHere(this)"><span class="zone-letter">C.</span>评估化合物是否符合口服药物的基本理化性质要求（MW≤500, LogP≤5 等）</div>
+        <div class="drop-zone" id="zone-4" data-answer="4" onclick="dropHere(this)"><span class="zone-letter">D.</span>优化化合物的吸收、分布、代谢和排泄特性，提高口服生物利用度</div>
+        <div class="drop-zone" id="zone-1" data-answer="1" onclick="dropHere(this)"><span class="zone-letter">E.</span>筛选低分子量（&lt;300Da）的小片段分子，再逐步优化拼接</div>
+    </div>
+</div>
+
+<button class="btn-submit" id="btn-submit" onclick="checkAnswers()">提交答案 🚀</button>
+
+<div class="result-panel" id="result">
+    <div class="big-icon" id="result-icon"></div>
+    <h2 id="result-title"></h2>
+    <div class="score" id="result-score"></div>
+    <div class="stars" id="result-stars"></div>
+    <div class="hint" id="result-hint"></div>
+    <button class="btn-retry" onclick="retry()">🔄 重新挑战</button>
+</div>
+
+<script>
+const TOTAL_ZONES = 5;
+const PASS_SCORE = 60;
+let selectedItem = null;
+let placed = {}; // zoneId -> itemId
+
+function pickItem(item){
+    if(item.classList.contains('matched')) return;
+    document.querySelectorAll('.drag-item').forEach(d=>d.classList.remove('dragging'));
+    selectedItem = item;
+    item.classList.add('dragging');
+}
+
+function dropHere(zone){
+    if(!selectedItem) return;
+    const zoneId = zone.id.replace('zone-','');
+    const itemId = parseInt(selectedItem.dataset.id);
+
+    // 清除之前的放置
+    if(placed[zoneId] !== undefined){
+        const oldItem = document.getElementById('item-'+placed[zoneId]);
+        if(oldItem) oldItem.classList.remove('matched');
+    }
+    // 如果这个 item 之前放在别处，清除
+    Object.keys(placed).forEach(k=>{if(placed[k]===itemId){delete placed[k];document.getElementById('zone-'+k).classList.remove('filled');}});
+
+    placed[zoneId] = itemId;
+    zone.classList.add('filled');
+    zone.querySelector('.zone-letter').textContent = selectedItem.querySelector('.item-icon').textContent + ' ' + selectedItem.textContent.trim().slice(2);
+    selectedItem.classList.add('matched');
+    selectedItem.classList.remove('dragging');
+    selectedItem = null;
+}
+
+function checkAnswers(){
+    const placedZones = Object.keys(placed).length;
+    if(placedZones < TOTAL_ZONES){alert('请完成全部 '+TOTAL_ZONES+' 个匹配（已匹配 '+placedZones+' 个）');return;}
+
+    let correct = 0;
+    document.querySelectorAll('.drop-zone').forEach(zone=>{
+        const zid = zone.id.replace('zone-','');
+        const answer = parseInt(zone.dataset.answer);
+        zone.classList.add(placed[zid] === answer ? 'correct' : 'wrong');
+        if(placed[zid] === answer) correct++;
+    });
+
+    const score = Math.round((correct/TOTAL_ZONES)*100);
+    const passed = score >= PASS_SCORE;
+    const stars = score>=100?3:score>=80?2:score>=PASS_SCORE?1:0;
+
+    document.getElementById('result-icon').textContent = passed?'🎉':'😞';
+    document.getElementById('result-title').textContent = passed?'通关成功！':'未通过';
+    document.getElementById('result-score').textContent = score+'%';
+    document.getElementById('result-stars').textContent = '⭐'.repeat(stars)+'☆'.repeat(3-stars);
+    document.getElementById('result-hint').textContent = passed?'下一关已解锁！':'需要答对 ≥60% 才能解锁下一关';
+    document.getElementById('result').className = 'result-panel show '+(passed?'pass':'fail');
+    document.getElementById('btn-submit').disabled = true;
+
+    window.parent.postMessage({type:'h5p-score',score:correct,maxScore:TOTAL_ZONES},'*');
+}
+
+function retry(){
+    placed={};selectedItem=null;Object.keys(placed).forEach(k=>delete placed[k]);
+    document.querySelectorAll('.drag-item').forEach(d=>d.classList.remove('matched','dragging'));
+    document.querySelectorAll('.drop-zone').forEach(z=>{z.classList.remove('filled','correct','wrong');z.querySelector('.zone-letter').textContent=String.fromCharCode(65+parseInt(z.id.replace('zone-','')))+'. '+z.dataset.answer.replace(/./,z=>z);});
+    // 恢复原文
+    const texts = ['A.利用分子对接和药效团模型，在计算机中从百万级化合物库中筛选候选分子','B.使用自动化系统对数十万化合物进行大规模生物活性测试','C.评估化合物是否符合口服药物的基本理化性质要求（MW≤500, LogP≤5 等）','D.优化化合物的吸收、分布、代谢和排泄特性，提高口服生物利用度','E.筛选低分子量（<300Da）的小片段分子，再逐步优化拼接'];
+    document.querySelectorAll('.drop-zone').forEach((z,i)=>{if(i<texts.length)z.querySelector('.zone-letter').textContent=texts[i]});
+    document.getElementById('result').className='result-panel';
+    document.getElementById('btn-submit').disabled=false;
+}
+</script>
+</body></html>

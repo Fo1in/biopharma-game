@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOSS关 · 综合挑战</title>
+<style>
+:root{--bg:#0a0e27;--surface:#131842;--primary:#00d4aa;--danger:#ff4757;--gold:#ffc048;--text:#e8e8f0;--text-dim:#8888a8;--font:'PingFang SC','Microsoft YaHei',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px 20px}
+.boss-banner{width:100%;max-width:700px;background:linear-gradient(135deg,rgba(255,71,87,.1),rgba(200,50,50,.05));border:2px solid rgba(255,71,87,.3);border-radius:16px;padding:20px 24px;margin-bottom:24px;text-align:center}
+.boss-banner .boss-crown{font-size:3rem;animation:boss-float 2s ease-in-out infinite}
+@keyframes boss-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.boss-banner h1{font-size:1.6rem;color:var(--danger);margin:8px 0}
+.boss-banner p{color:var(--text-dim);font-size:.88rem}
+.level-desc{color:var(--text-dim);font-size:.9rem;margin-bottom:20px;text-align:center;max-width:600px;line-height:1.5}
+.quiz-card{background:var(--surface);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px 24px;margin-bottom:18px;max-width:700px;width:100%}
+.quiz-card .q-num{display:inline-block;background:rgba(255,71,87,.15);color:var(--danger);font-size:.75rem;padding:3px 10px;border-radius:12px;margin-bottom:8px}
+.quiz-card h4{font-size:.95rem;line-height:1.5;margin-bottom:12px;font-weight:600}
+/* TF */
+.tf-group{display:flex;gap:12px}
+.tf-btn{flex:1;padding:14px;background:rgba(255,255,255,.03);border:2px solid rgba(255,255,255,.08);border-radius:12px;color:var(--text);cursor:pointer;transition:all .2s;font-size:1.1rem;font-weight:700;text-align:center}
+.tf-btn:hover{background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.35)}
+.tf-btn.selected{background:rgba(0,212,170,.15);border-color:var(--primary)}
+.tf-btn.correct{background:rgba(0,200,100,.2)!important;border-color:#00c864!important}
+.tf-btn.wrong{background:rgba(255,71,87,.2)!important;border-color:var(--danger)!important}
+/* MC */
+.options{display:flex;flex-direction:column;gap:6px}
+.opt-btn{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:11px 15px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--text);cursor:pointer;transition:all .2s;font-size:.88rem;line-height:1.4}
+.opt-btn:hover{background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.35)}
+.opt-btn.selected{background:rgba(0,212,170,.15);border-color:var(--primary)}
+.opt-btn.correct{background:rgba(0,200,100,.2)!important;border-color:#00c864!important}
+.opt-btn.wrong{background:rgba(255,71,87,.2)!important;border-color:var(--danger)!important}
+.opt-letter{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+/* Case study */
+.case-box{background:rgba(255,255,255,.025);border-left:3px solid var(--gold);padding:16px 18px;margin-bottom:16px;border-radius:0 10px 10px 0;font-size:.9rem;line-height:1.6;color:var(--text)}
+.btn-submit{display:block;width:100%;max-width:320px;margin:16px auto;padding:16px;background:linear-gradient(135deg,#ff4757,#c0392b);border:none;border-radius:28px;color:#fff;font-size:1.15rem;font-weight:700;cursor:pointer;transition:all .25s;letter-spacing:1px}
+.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,71,87,.45)}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed}
+.result-panel{display:none;text-align:center;padding:22px;margin-top:6px;border-radius:14px;max-width:500px;width:100%}
+.result-panel.show{display:block}
+.result-panel.pass{border:2px solid var(--gold);background:rgba(255,192,72,.06)}
+.result-panel.fail{border:1px solid rgba(255,71,87,.3);background:rgba(255,71,87,.06)}
+.result-panel .big-icon{font-size:3.5rem;margin-bottom:4px}
+.result-panel h2{font-size:1.3rem;margin-bottom:2px}
+.result-panel .score{font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#ffc048,#ff8c00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:6px 0}
+.result-panel .stars{font-size:1.3rem;letter-spacing:3px}
+.result-panel .hint{color:var(--text-dim);font-size:.85rem;margin-top:6px}
+.btn-retry{margin-top:14px;padding:10px 28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:22px;cursor:pointer;font-size:.92rem;transition:all .2s}
+.btn-retry:hover{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+
+<div class="boss-banner">
+    <div class="boss-crown">👑</div>
+    <h1>BOSS 关 · 综合挑战</h1>
+    <p>7 道题覆盖全流程 — 靶点→化合物→临床前→临床→注册。通关需要 ≥70%！</p>
+</div>
+
+<p class="level-desc">本关是将前五关的知识融会贯通的综合测试。你将面对判断题、选择题和案例分析题。</p>
+
+<!-- Q1: TF -->
+<div class="quiz-card" id="card-0">
+    <span class="q-num">判断题 1</span>
+    <h4>所有 GPCR 都是良好的药物靶点，因为它们全部位于细胞表面且易于药物接触。</h4>
+    <div class="tf-group">
+        <div class="tf-btn" onclick="selectTf(0,true,this)">✅ 正确</div>
+        <div class="tf-btn" onclick="selectTf(0,false,this)">❌ 错误</div>
+    </div>
+</div>
+
+<!-- Q2: TF -->
+<div class="quiz-card" id="card-1">
+    <span class="q-num">判断题 2</span>
+    <h4>Lipinski 五规则中，分子量 ≤500 Da 是口服药物的重要参考指标之一。</h4>
+    <div class="tf-group">
+        <div class="tf-btn" onclick="selectTf(1,true,this)">✅ 正确</div>
+        <div class="tf-btn" onclick="selectTf(1,false,this)">❌ 错误</div>
+    </div>
+</div>
+
+<!-- Q3: MC -->
+<div class="quiz-card" id="card-2">
+    <span class="q-num">选择题 1</span>
+    <h4>ADC 药物（抗体偶联药物）由以下哪三部分组成？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="selectMc(2,0,this)"><span class="opt-letter">A</span>抗体 + 连接子 + 细胞毒性有效载荷</button>
+        <button class="opt-btn" onclick="selectMc(2,1,this)"><span class="opt-letter">B</span>抗原 + 酶 + 底物</button>
+        <button class="opt-btn" onclick="selectMc(2,2,this)"><span class="opt-letter">C</span>mRNA + 脂质体 + 佐剂</button>
+        <button class="opt-btn" onclick="selectMc(2,3,this)"><span class="opt-letter">D</span>肽 + 荧光基团 + 淬灭基团</button>
+    </div>
+</div>
+
+<!-- Q4: MC -->
+<div class="quiz-card" id="card-3">
+    <span class="q-num">选择题 2</span>
+    <h4>在 II 期临床试验中，如果试验药物组的客观缓解率(ORR)显著高于历史对照，接下来最合理的做法是？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="selectMc(3,0,this)"><span class="opt-letter">A</span>立即递交 NDA 申请</button>
+        <button class="opt-btn" onclick="selectMc(3,1,this)"><span class="opt-letter">B</span>设计并开展确证性 III 期随机对照试验</button>
+        <button class="opt-btn" onclick="selectMc(3,2,this)"><span class="opt-letter">C</span>直接上市销售</button>
+        <button class="opt-btn" onclick="selectMc(3,3,this)"><span class="opt-letter">D</span>放弃该药物</button>
+    </div>
+</div>
+
+<!-- Q5: MC -->
+<div class="quiz-card" id="card-4">
+    <span class="q-num">选择题 3</span>
+    <h4>关于「孤儿药认定」(Orphan Drug Designation)，以下哪项是其主要激励措施？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="selectMc(4,0,this)"><span class="opt-letter">A</span>免除所有临床试验</button>
+        <button class="opt-btn" onclick="selectMc(4,1,this)"><span class="opt-letter">B</span>7 年市场独占权 + 税收减免 + 审评费豁免</button>
+        <button class="opt-btn" onclick="selectMc(4,2,this)"><span class="opt-letter">C</span>自动获得上市批准</button>
+        <button class="opt-btn" onclick="selectMc(4,3,this)"><span class="opt-letter">D</span>药物定价不受任何限制</button>
+    </div>
+</div>
+
+<!-- Q6 & Q7: Case Study -->
+<div class="quiz-card" id="card-5">
+    <span class="q-num">案例分析 1</span>
+    <div class="case-box">
+        <b>案例：</b>AbeBio 公司开发了一款靶向 <b>TROP2</b> 的 ADC 药物 AB-101，用于三阴性乳腺癌治疗。I 期数据：ORR=32%，但观察到间质性肺炎(ILD)发生率为 8%（其中 3 级 2%），公司正在决定是否推进 II 期。
+    </div>
+    <h4>作为项目负责人，你的首要行动是？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="selectMc(5,0,this)"><span class="opt-letter">A</span>立即启动 III 期试验以获得确证证据</button>
+        <button class="opt-btn" onclick="selectMc(5,1,this)"><span class="opt-letter">B</span>深入分析 ILD 风险因素，优化剂量和患者选择策略后再推进 II 期</button>
+        <button class="opt-btn" onclick="selectMc(5,2,this)"><span class="opt-letter">C</span>终止研发，因为安全性问题无法解决</button>
+        <button class="opt-btn" onclick="selectMc(5,3,this)"><span class="opt-letter">D</span>忽略 ILD 信号继续按原计划推进</button>
+    </div>
+</div>
+
+<div class="quiz-card" id="card-6">
+    <span class="q-num">案例分析 2</span>
+    <h4>接上题：如果 AB-101 在 II 期调整剂量后 ILD 降至 3%，ORR 维持 30%，下一步最适合的注册策略是？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="selectMc(6,0,this)"><span class="opt-letter">A</span>以 II 期数据直接申请标准批准</button>
+        <button class="opt-btn" onclick="selectMc(6,1,this)"><span class="opt-letter">B</span>与 FDA 沟通，考虑突破性疗法认定或加速审批路径，同时启动 III 期</button>
+        <button class="opt-btn" onclick="selectMc(6,2,this)"><span class="opt-letter">C</span>仅在中国申报，放弃美国市场</button>
+        <button class="opt-btn" onclick="selectMc(6,3,this)"><span class="opt-letter">D</span>无需 III 期，直接申请上市</button>
+    </div>
+</div>
+
+<button class="btn-submit" id="btn-submit" onclick="submitBoss()">⚔️ 提交最终挑战</button>
+
+<div class="result-panel" id="result">
+    <div class="big-icon" id="result-icon"></div>
+    <h2 id="result-title"></h2>
+    <div class="score" id="result-score"></div>
+    <div class="stars" id="result-stars"></div>
+    <div class="hint" id="result-hint"></div>
+    <button class="btn-retry" onclick="retry()">🔄 重新挑战</button>
+</div>
+
+<script>
+const TOTAL = 7;
+// Q0(tf): false — 不是所有GPCR都是好的药物靶点（有些在胞内、有些功能选择性不足）
+// Q1(tf): true
+// Q2(mc): A(0)
+// Q3(mc): B(1)
+// Q4(mc): B(1)
+// Q5(mc): B(1)
+// Q6(mc): B(1)
+const answers = [
+    {type:'tf', value:false},  // Q0
+    {type:'tf', value:true},   // Q1
+    {type:'mc', value:0},      // Q2
+    {type:'mc', value:1},      // Q3
+    {type:'mc', value:1},      // Q4
+    {type:'mc', value:1},      // Q5
+    {type:'mc', value:1},      // Q6
+];
+const selections = Array(TOTAL).fill(null);
+const PASS = 70;
+
+function selectTf(qIdx, value, btn){
+    if(selections[qIdx]!==null)return;
+    const card=document.getElementById('card-'+qIdx);
+    card.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selections[qIdx]=value;
+}
+
+function selectMc(qIdx, optIdx, btn){
+    if(selections[qIdx]!==null)return;
+    const card=document.getElementById('card-'+qIdx);
+    card.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selections[qIdx]=optIdx;
+}
+
+function submitBoss(){
+    const na = selections.map((v,i)=>v===null?i+1:null).filter(Boolean);
+    if(na.length){alert('还有 '+na.length+' 道题未完成（第 '+na.join('、')+' 题）');return}
+
+    let correct = 0;
+    answers.forEach((a,i)=>{
+        const card = document.getElementById('card-'+i);
+        if(a.type==='tf'){
+            card.querySelectorAll('.tf-btn').forEach(b=>b.style.pointerEvents='none');
+            const isCorrect = selections[i] === a.value;
+            card.querySelectorAll('.tf-btn').forEach((b,bi)=>{
+                const v = bi===0; // first btn is true
+                if(v===a.value)b.classList.add('correct');
+                if(selections[i]===v&&!isCorrect)b.classList.add('wrong');
+            });
+            if(isCorrect)correct++;
+        } else {
+            card.querySelectorAll('.opt-btn').forEach((b,j)=>{
+                b.style.pointerEvents='none';
+                if(j===a.value)b.classList.add('correct');
+                if(selections[i]===j&&j!==a.value)b.classList.add('wrong');
+            });
+            if(selections[i]===a.value)correct++;
+        }
+    });
+
+    const score = Math.round((correct/TOTAL)*100);
+    const passed = score >= PASS;
+    const stars = score>=100?3:score>=85?2:score>=PASS?1:0;
+
+    const r=document.getElementById('result');
+    document.getElementById('result-icon').textContent = passed?(stars===3?'🏆':'🎉'):'😞';
+    document.getElementById('result-title').textContent = passed?(stars===3?'完美通关！全满分！':(stars===2?'优秀通关！':'BOSS 战胜利！')):'挑战失败';
+    document.getElementById('result-score').textContent = score+'%';
+    document.getElementById('result-stars').textContent = '⭐'.repeat(stars)+'☆'.repeat(3-stars);
+    document.getElementById('result-hint').textContent = passed?'恭喜你完成了新药研发全流程挑战！返回地图查看你的总成就吧！':'BOSS 要求 ≥70%，再试一次吧！';
+    r.className='result-panel show '+(passed?'pass':'fail');
+    document.getElementById('btn-submit').disabled = true;
+
+    window.parent.postMessage({type:'h5p-score',score:correct,maxScore:TOTAL},'*');
+}
+
+function retry(){
+    selections.fill(null);
+    for(let i=0;i<TOTAL;i++){
+        const card = document.getElementById('card-'+i);
+        card.querySelectorAll('.tf-btn, .opt-btn').forEach(b=>{
+            b.classList.remove('selected','correct','wrong');
+            b.style.pointerEvents='auto';
+        });
+    }
+    document.getElementById('result').className='result-panel';
+    document.getElementById('btn-submit').disabled=false;
+}
+</script>
+</body></html>

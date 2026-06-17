@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5关 · 注册审批</title>
+<style>
+:root{--bg:#0a0e27;--surface:#131842;--primary:#00d4aa;--danger:#ff4757;--gold:#ffc048;--text:#e8e8f0;--text-dim:#8888a8;--font:'PingFang SC','Microsoft YaHei',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px 20px}
+.level-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(0,212,170,.25);border-radius:25px;padding:6px 16px;font-size:.82rem;color:var(--primary);margin-bottom:16px}
+.level-title{font-size:1.5rem;font-weight:700;margin-bottom:4px;color:var(--text)}
+.level-desc{color:var(--text-dim);font-size:.9rem;margin-bottom:20px;text-align:center;max-width:600px;line-height:1.5}
+.part-title{width:100%;max-width:700px;font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:10px;margin-top:16px;display:flex;align-items:center;gap:8px}
+.quiz-card{background:var(--surface);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px 24px;margin-bottom:16px;max-width:700px;width:100%}
+.quiz-card .q-num{display:inline-block;background:rgba(0,212,170,.12);color:var(--primary);font-size:.75rem;padding:3px 10px;border-radius:12px;margin-bottom:8px}
+.quiz-card h4{font-size:.95rem;line-height:1.5;margin-bottom:12px;font-weight:600}
+/* 填空 */
+.fill-input{width:100%;padding:12px 16px;background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.1);border-radius:10px;color:var(--text);font-size:.92rem;font-family:var(--font);transition:border-color .3s;outline:none}
+.fill-input:focus{border-color:var(--primary)}
+.fill-input.correct{border-color:#00c864!important;background:rgba(0,200,100,.06)!important}
+.fill-input.wrong{border-color:var(--danger)!important;background:rgba(255,71,87,.06)!important}
+/* 排序 */
+.sort-list{display:flex;flex-direction:column;gap:8px}
+.sort-item{display:flex;align-items:center;gap:10px;padding:11px 16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;cursor:grab;transition:all .2s;font-size:.9rem;user-select:none}
+.sort-item:hover{border-color:rgba(255,255,255,.2)}
+.sort-item .sort-num{width:28px;height:28px;border-radius:50%;background:rgba(0,212,170,.15);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0}
+.sort-item .sort-arrows{display:flex;flex-direction:column;gap:2px;margin-left:auto}
+.sort-arrows button{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:.7rem;padding:2px 6px;border-radius:4px}
+.sort-arrows button:hover{color:var(--primary);background:rgba(0,212,170,.1)}
+.sort-item.correct{border-color:#00c864!important;background:rgba(0,200,100,.06)!important}
+.sort-item.wrong{border-color:var(--danger)!important;background:rgba(255,71,87,.06)!important}
+/* 选择题 */
+.options{display:flex;flex-direction:column;gap:6px}
+.opt-btn{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:11px 15px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--text);cursor:pointer;transition:all .2s;font-size:.88rem;line-height:1.4}
+.opt-btn:hover{background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.35)}
+.opt-btn.selected{background:rgba(0,212,170,.15);border-color:var(--primary)}
+.opt-btn.correct{background:rgba(0,200,100,.2)!important;border-color:#00c864!important}
+.opt-btn.wrong{background:rgba(255,71,87,.2)!important;border-color:var(--danger)!important}
+.opt-letter{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.btn-submit{display:block;width:100%;max-width:320px;margin:16px auto;padding:15px;background:linear-gradient(135deg,#00d4aa,#00b4d8);border:none;border-radius:28px;color:#0a0e27;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .25s}
+.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,170,.4)}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed}
+.result-panel{display:none;text-align:center;padding:22px;margin-top:6px;border-radius:14px;max-width:500px;width:100%}
+.result-panel.show{display:block}
+.result-panel.pass{border:1px solid rgba(0,200,100,.3);background:rgba(0,200,100,.06)}
+.result-panel.fail{border:1px solid rgba(255,71,87,.3);background:rgba(255,71,87,.06)}
+.result-panel .big-icon{font-size:3rem;margin-bottom:4px}
+.result-panel h2{font-size:1.3rem;margin-bottom:2px}
+.result-panel .score{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#00d4aa,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:6px 0}
+.result-panel .stars{font-size:1.3rem;letter-spacing:3px}
+.result-panel .hint{color:var(--text-dim);font-size:.85rem;margin-top:6px}
+.btn-retry{margin-top:14px;padding:10px 28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:22px;cursor:pointer;font-size:.92rem;transition:all .2s}
+.btn-retry:hover{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+
+<div class="level-badge">📋 第5关</div>
+<h1 class="level-title">注册审批与申报</h1>
+<p class="level-desc">本关包含三种题型：填空题、排序题和选择题。考察 CTD 格式、审批路径和上市后监管知识。</p>
+
+<!-- Part A: 填空 -->
+<div class="part-title">📝 第一部分：填空</div>
+<div class="quiz-card" id="card-f1">
+    <span class="q-num">填空 1</span>
+    <h4>CTD（通用技术文件）共分为 <b>____</b> 个模块。</h4>
+    <input class="fill-input" id="fill-1" type="text" placeholder="请输入数字...">
+</div>
+<div class="quiz-card" id="card-f2">
+    <span class="q-num">填空 2</span>
+    <h4>FDA 的「加速审批」途径英文缩写是 <b>____</b>（3 个字母，全大写）。</h4>
+    <input class="fill-input" id="fill-2" type="text" placeholder="请输入缩写...">
+</div>
+
+<!-- Part B: 排序 -->
+<div class="part-title">🔢 第二部分：正确排序</div>
+<div class="quiz-card">
+    <span class="q-num">排序题</span>
+    <h4>请将以下药品注册审批步骤按正确顺序排列（点击 ↑↓ 调整）：</h4>
+    <div class="sort-list" id="sort-list">
+        <div class="sort-item" data-order="2"><span class="sort-num">1</span>提交 IND → 开展临床试验</div>
+        <div class="sort-item" data-order="4"><span class="sort-num">2</span>提交 NDA/BLA → FDA 受理审核</div>
+        <div class="sort-item" data-order="5"><span class="sort-num">3</span>FDA 审评决定 + 说明书谈判</div>
+        <div class="sort-item" data-order="1"><span class="sort-num">4</span>完成临床前研究 → 准备 IND 资料</div>
+        <div class="sort-item" data-order="3"><span class="sort-num">5</span>完成 III 期临床试验 → 整理 NDA</div>
+        <div class="sort-item" data-order="6"><span class="sort-num">6</span>上市后监测（IV 期 / 药物警戒）</div>
+    </div>
+</div>
+
+<!-- Part C: 选择 -->
+<div class="part-title">✅ 第三部分：选择</div>
+<div class="quiz-card" id="card-mc">
+    <span class="q-num">选择</span>
+    <h4>关于「突破性疗法认定」(Breakthrough Therapy Designation)，以下说法正确的是？</h4>
+    <div class="options">
+        <button class="opt-btn" onclick="selectMc(this,0)"><span class="opt-letter">A</span>适用于所有新药申请，无特殊条件</button>
+        <button class="opt-btn" onclick="selectMc(this,1)"><span class="opt-letter">B</span>针对严重疾病，初步临床证据显示较现有疗法有实质性改善</button>
+        <button class="opt-btn" onclick="selectMc(this,2)"><span class="opt-letter">C</span>等同于加速审批，两者完全相同</button>
+        <button class="opt-btn" onclick="selectMc(this,3)"><span class="opt-letter">D</span>仅适用于罕见病药物</button>
+    </div>
+</div>
+
+<button class="btn-submit" id="btn-submit" onclick="submitAll()">提交答案 🚀</button>
+
+<div class="result-panel" id="result">
+    <div class="big-icon" id="result-icon"></div>
+    <h2 id="result-title"></h2>
+    <div class="score" id="result-score"></div>
+    <div class="stars" id="result-stars"></div>
+    <div class="hint" id="result-hint"></div>
+    <button class="btn-retry" onclick="retry()">🔄 重新挑战</button>
+</div>
+
+<script>
+// Fill answers
+const FILL_ANSWERS = { 'fill-1': ['5','五'], 'fill-2': ['AA','ACCELERATED APPROVAL'] };
+let mcSelection = null;
+
+// Sort logic
+const sortList = document.getElementById('sort-list');
+sortList.querySelectorAll('.sort-item').forEach(item => {
+    const up = document.createElement('button');up.textContent='↑';up.onclick=(e)=>{e.stopPropagation();moveItem(item,-1)};
+    const down = document.createElement('button');down.textContent='↓';down.onclick=(e)=>{e.stopPropagation();moveItem(item,1)};
+    const arrows = document.createElement('div');arrows.className='sort-arrows';arrows.append(up,down);
+    item.appendChild(arrows);
+});
+
+function moveItem(item,dir){
+    const items = [...sortList.querySelectorAll('.sort-item')];
+    const idx = items.indexOf(item);
+    const newIdx = idx + dir;
+    if(newIdx<0||newIdx>=items.length)return;
+    if(dir>0)sortList.insertBefore(item,items[newIdx+1]||null);
+    else sortList.insertBefore(item,items[newIdx]);
+    updateSortNums();
+}
+
+function updateSortNums(){
+    sortList.querySelectorAll('.sort-item').forEach((item,i)=>{
+        item.querySelector('.sort-num').textContent = i+1;
+    });
+}
+
+function selectMc(btn,optIdx){
+    document.querySelectorAll('#card-mc .opt-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    mcSelection = optIdx;
+}
+
+function submitAll(){
+    // Validate
+    const f1 = document.getElementById('fill-1').value.trim();
+    const f2 = document.getElementById('fill-2').value.trim().toUpperCase();
+    if(!f1||!f2){alert('请完成所有填空题');return}
+    if(mcSelection===null){alert('请完成选择题');return}
+
+    let correct = 0;
+    const total = 5; // 2 fills + 1 sort + 1 mc + 1 extra for sort being all correct
+
+    // Check fills
+    const f1Correct = FILL_ANSWERS['fill-1'].some(a=>f1===a);
+    const f2Correct = FILL_ANSWERS['fill-2'].some(a=>f2===a);
+    document.getElementById('fill-1').classList.add(f1Correct?'correct':'wrong');
+    document.getElementById('fill-2').classList.add(f2Correct?'correct':'wrong');
+    if(f1Correct)correct++;
+    if(f2Correct)correct++;
+
+    // Check sort
+    const items = [...sortList.querySelectorAll('.sort-item')];
+    let sortAllCorrect = true;
+    items.forEach((item,i)=>{
+        const expected = i+1;
+        const actual = parseInt(item.dataset.order);
+        if(expected===actual)item.classList.add('correct');
+        else{item.classList.add('wrong');sortAllCorrect=false}
+    });
+    if(sortAllCorrect)correct+=2; // worth 2 points
+    else if(items.filter((item,i)=>parseInt(item.dataset.order)===i+1).length >= 4)correct+=1; // mostly correct
+
+    // Check MC
+    document.querySelectorAll('#card-mc .opt-btn').forEach((b,i)=>{
+        b.style.pointerEvents='none';
+        if(i===1)b.classList.add('correct'); // B is correct
+        if(mcSelection===i&&i!==1)b.classList.add('wrong');
+    });
+    if(mcSelection===1)correct++;
+
+    const score = Math.round((correct/total)*100);
+    const passed = score >= 60;
+    const stars = score>=100?3:score>=80?2:score>=60?1:0;
+
+    const r=document.getElementById('result');
+    document.getElementById('result-icon').textContent=passed?'🎉':'😞';
+    document.getElementById('result-title').textContent=passed?'通关成功！':'未通过';
+    document.getElementById('result-score').textContent=score+'%';
+    document.getElementById('result-stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+    document.getElementById('result-hint').textContent=passed?'所有关卡已解锁！BOSS 关等待你的挑战！':'需要答对 ≥60% 才能解锁 BOSS 关';
+    r.className='result-panel show '+(passed?'pass':'fail');
+    document.getElementById('btn-submit').disabled=true;
+
+    window.parent.postMessage({type:'h5p-score',score:correct,maxScore:total},'*');
+}
+
+function retry(){
+    document.getElementById('fill-1').value='';document.getElementById('fill-1').classList.remove('correct','wrong');
+    document.getElementById('fill-2').value='';document.getElementById('fill-2').classList.remove('correct','wrong');
+    mcSelection=null;
+    document.querySelectorAll('#card-mc .opt-btn').forEach(b=>{b.classList.remove('selected','correct','wrong');b.style.pointerEvents='auto'});
+    sortList.querySelectorAll('.sort-item').forEach(item=>item.classList.remove('correct','wrong'));
+    // Reset sort order
+    const items = [...sortList.querySelectorAll('.sort-item')];
+    items.sort((a,b)=>parseInt(a.dataset.order)-parseInt(b.dataset.order));
+    items.forEach(item=>sortList.appendChild(item));
+    updateSortNums();
+    document.getElementById('result').className='result-panel';
+    document.getElementById('btn-submit').disabled=false;
+}
+</script>
+</body></html>
